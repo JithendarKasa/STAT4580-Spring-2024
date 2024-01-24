@@ -1,0 +1,54 @@
+---
+title: "hw1"
+output: html_document
+date: "2024-01-24"
+---
+```{r}
+#loading the faithful dataset
+data(faithful)
+#faithful
+```
+
+**1. Average Waiting Time Between Eruptions**
+
+```{r}
+#calculating the average waiting time for the faithful dataset
+average_wating_time <- mean(faithful$waiting)
+
+#printing the output of the average waiting time
+average_wating_time
+```
+
+The average waiting time between eruptions of the *Old Faithful* geyser in the data set `faithful` is 70.89706 minutes.
+
+**2. First Four Eruption Durations**
+
+```{r}
+#extracting the first four eruption durations
+first_four_eruptions <- faithful$eruptions[1:4]
+
+#displaying the output of extracted eruption durations
+first_four_eruptions
+```
+
+The first four eruption durations in the `faithful` data sets are 3.600 1.800 3.333 2.283
+
+**3. First Five Records of the Eruptions Data**
+
+```{r, echo=FALSE}
+#extracting the first five records of faithful data
+first_five_records <- head(faithful,5)
+
+#creating the nicely formatted table
+kbl <- knitr::kable(first_five_records, format = "html")
+kableExtra::kable_styling(kbl, full_width = FALSE)
+```
+
+**4. Histogram of Eruption Durations**
+
+```{r}
+# Create a histogram of eruption durations
+hist(faithful$eruptions, main = "Histogram of Eruption Durations", xlab = "Duration (minutes)", ylab = "Frequency")
+```
+
+**Interesting features of the distribution:** The histogram of eruption durations in the faithful dataset exhibits a bimodal distribution, it has two modes. This suggests that there are two different patterns or conditions influencing the durations of eruptions. There is a high frequency observed between 4 to 4.5 minutes and lowest frequency after 5 minutes.
