@@ -1,0 +1,100 @@
+---
+title: "hw2"
+author: "Jithendar Kasa"
+output: html_document
+date: "2024-01-28"
+---
+**1. Average Infant Mortality Rate by Continent in 2015**
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+library(dslabs)
+data(gapminder, package = "dslabs")
+
+library(dplyr)
+gapminder_2015 <- gapminder %>% filter(year == 2015)
+
+avg_infant_mortality <- gapminder_2015 %>%
+  group_by(continent) %>%
+  summarize(avg_infant_mortality = mean(infant_mortality, na.rm = TRUE))
+
+library(knitr)
+library(kableExtra)
+
+knitr::kable(avg_infant_mortality,
+             col.names = c("Continent", "Avg Infant Mortality Rate (deaths per 1000)"),
+             digits = 2) %>%
+  kableExtra::kable_styling()
+```
+
+This table provides an overview of the average infant mortality rates across different continents in 2015. The values represent the mean number of infant deaths per 1000 live births, showcasing the regional variations in child health outcomes. Africa had the highest average infant mortality rate at 47.95, followed by Oceania (21.96), Asia (18.63), Americas (15.55), and Europe (4.55).
+
+**2. Average Infant Mortality Rate by Continent Over the Years**
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+library(dslabs)
+data(gapminder, package = "dslabs")
+
+library(dplyr)
+library(ggplot2)
+
+gapminder_filtered <- gapminder %>% filter(!is.na(infant_mortality))
+
+avg_infant_mortality_over_years <- gapminder_filtered %>%
+  group_by(year, continent) %>%
+  summarize(avg_infant_mortality = mean(infant_mortality, na.rm = TRUE))
+
+ggplot(avg_infant_mortality_over_years, aes(x = year, y = avg_infant_mortality, color = continent)) +
+  geom_line(size = 1, na.rm = TRUE) +
+  labs(title = "Average Infant Mortality Rate by Continent Over the Years",
+       x = "Year",
+       y = "Average Infant Mortality Rate (deaths per 1000)") +
+  theme_minimal()
+```
+The graph illustrates the temporal trends in average infant mortality rates across five global regions (Africa, the Americas, Asia, Europe, and Oceania). The x-axis represents the years, while the y-axis depicts the average infant mortality rate(deaths per 1000). Notably, the graph indicates a substantial overall decline in the average infant mortality rate across all regions.
+
+Interesting features:
+
+- Africa consistently exhibits the highest average infant mortality rate among the five regions, and its decline over time is comparatively modest.
+  
+- Europe consistently maintains the lowest average infant mortality rate, and its decline is the most pronounced over the years.
+  
+- The average infant mortality rates in the Americas, Asia, and Oceania fall between those of Africa and Europe.
+
+**3. Mauna Loa Atmospheric CO2 Concentration**
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+co2_data <- read.csv("https://stat.uiowa.edu/~luke/data/co2-2023.csv", na.strings = "***")
+
+co2_data_long <- tidyr::pivot_longer(co2_data, cols = -year, names_to = "month", values_to = "co2")
+
+co2_data_long$month <- match(co2_data_long$month, month.name)
+
+co2_yearly_avg <- co2_data_long %>%
+  group_by(year) %>%
+  summarize(avg_co2 = mean(co2, na.rm = TRUE))
+
+ggplot(co2_yearly_avg, aes(x = year, y = avg_co2)) +
+  geom_line(size = 1) +
+  labs(title = "Mauna Loa Atmospheric CO2 Concentration (Yearly Averages)",
+       x = "Year",
+       y = "CO2 Concentration (parts per million)") +
+  theme_minimal()
+```
+
+The graph depicts the average concentration of carbon dioxide (CO2) at the Mauna Loa Observatory in Hawaii spanning the years 1960 to 2020. The x-axis represents the years, while the y-axis indicates the CO2 concentration measured in parts per million (ppm). A notable trend observed in the graph is a consistent and steady rise in the average CO2 concentration over the given timeframe.
+
+Important features:
+
+- There is a noticeable increase in the average CO2 concentration specifically in the year 2020.
+
+- Notably, in the year 1960, the graph indicates the lowest recorded CO2 concentration.
+
+
+
+
+
+
+
+
+
+
+
