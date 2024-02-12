@@ -1,0 +1,76 @@
+---
+title: "hw3"
+author: "Jithendar Kasa"
+date: "2024-02-11"
+output: html_document
+---
+
+## 1. Choosing Between Faceting and Color
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+library(ggplot2)
+ggplot(mpg, aes(x = displ, y = cty)) +
+    geom_point() +
+    facet_wrap(~ class, nrow = 2)
+```
+
+Faceting and using color aesthetics in a plot serve different purposes
+
+**Advantages of Facets Over Color Aesthetic:**
+**1. Clear Separation:** If the categories have distinct panels for each of the categories, they would separate the categories distinctly and confusion would be reduced considerably. **2. Enhanced Readability:** This is because it maintains readability, especially in comparing relationships within each category, as each facet focuses on a specific subset of data. **3. Better for Detailed Comparisons:** Faceting is preferred in the analysis that requires detailed comparisons within categories.
+
+**Disadvantages of Faceting Over Aesthetic of Color:**
+**1. Limited Space:** Reduced visibility in details for the smaller individual plots within each panel, especially if numerous facets are involved. **2. Diminished Visibility of Global Patterns:** Faceting, therefore, complicates the visualization of global patterns or trends across many categories by guaranteeing increased focus on within-category comparisons.
+
+**Effects of a larger dataset on faceting:** - One benefit to faceting is when a larger dataset is in use; it allows to compare details within categories in order to avoid overwhelming one single plot. However, faceting may limit the space per facet—on the other hand, clear within-category comparisons may override this space constraint, considering that faceting is more suitable to explore larger data sets.
+
+## 2. Faceting with Muted Full Data
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+library(ggplot2)
+
+# Original faceted plot
+p <- ggplot(mpg, aes(x = displ, y = cty)) +
+  geom_point() +
+  facet_wrap(~ class, nrow = 2)
+
+# Muted full data in the background
+p <- p + geom_point(data = mpg, aes(x = displ, y = cty), alpha = 0.2, color = "gray")
+
+# Show the plot
+print(p)
+```
+
+**Effectiveness:** - **1. Contextualization:** Muted background provides context for overall data distribution. - **2. Enhanced Interpretation:** Aids in interpreting individual facets within the broader dataset. - **3. Visual Appeal:** Adds a layered effect, enhancing the visual appeal of the plot. - **4. Clarity:** Careful adjustment of transparency balances context and clarity.
+
+## 3. Gun Murders in US States
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+# Load necessary libraries
+library(ggplot2)
+
+# Check if the file exists in the repository, if not, download it
+file_url <- "https://stat.uiowa.edu/~luke/data/murders.csv"
+file_name <- "murders.csv"
+
+if (!file.exists(file_name)) {
+  download.file(file_url, file_name, mode = "wb")
+}
+
+# Read in the data
+murders_data <- read.csv(file_name)
+
+# Create a scatter plot
+ggplot(murders_data, aes(x = log10(population), y = log10(total), color = region)) +
+  geom_point() +
+  scale_x_continuous(name = "Log Population") +
+  scale_y_continuous(name = "Log Number of Gun Murders") +
+  labs(title = "Gun Murders in US States (2012)") +
+  theme_minimal()
+```
+
+A pattern that comes out is that the bigger the state, the more the gun murders, represented by the scatter plot. The unique points so that it is easier to identify have different colors in the different regions. In these cases, a logarithmic scale on the y-axis would probably work well, and maybe also on the x-axis, in order to show well-distributed data points where values span a large range. An interesting thing is the possible presence of outliers: these are cases where states with very small populations have unusually high numbers of gun murders. These outliers signify potential areas warranting further investigation and analysis.
+
+## 4.Comparing Some Visualizations
+
+Of the three plots, the bar chart Plot A would be most suitable for enabling a viewer to compare how often the different cylinder counts occur in the data. That is because the human eye is very good at comparing the lengths of bars and so it makes it very easy to see that there are many more 4-cylinder cars than any other type. It is also easy to see that there are more 6-cylinder cars than 8-cylinder cars. For this kind of purpose, the line plot (Plot B) is not all that good, given that it's not so easy to compare the lengths of the lines visually with great precision. The pie chart (Plot C) is even less good, given that the sizes of the slices of pie are not something that it's easy to visually compare accurately. Finally, in regards to how to represent the data, the most suitable one would be the bar chart to describe the frequency of the cylinder counts so they can be compared with each other.
