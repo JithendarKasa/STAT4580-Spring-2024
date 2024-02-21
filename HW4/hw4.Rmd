@@ -1,0 +1,144 @@
+---
+title: "hw4"
+author: "Jithendar Kasa"
+date: "2024-02-20"
+output: html_document
+---
+
+## 1. Evaluate a Visualization
+
+The key change in the updated chart on the Vox site involves a modification in the color-coding strategy. Unlike the original chart where each disease had distinct colors in both the "Money Raised" and "Deaths (US)" sections, the updated version maintains consistent coloring for each disease across both sections. This enhancement improves readability and facilitates a more direct comparison between fundraising amounts and death tolls for each disease.
+
+**Visual Analysis:**
+Items: Diseases and fundraising events.
+Attributes: Money raised and deaths per disease.
+Marks: Circles, sized by amounts or deaths.
+Channels: Size (for amounts/deaths), color (for disease differentiation), position (for comparing fundraising vs. deaths).
+Mappings: Size correlates with quantitative values; color with diseases.
+
+**Channel Strengths and Importance of Display**
+Size: Well for quick comparison of magnitude but does not appear linear.
+Colour: Sensitive to differentiate well for diseases, to compare the impact; but in the updated chart, for better consistency.
+
+**Improvement ideas**:
+1. To have consistent color.
+2. Direct labels can be used to make the chart clearer.
+3. Proper comparison through bar charts.
+4. Add interactive elements.
+5. Include additional context (demographics, funding efficiency).
+
+## 2. EPA Fuel Economy Data
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+library(readr)
+library(dplyr)
+library(ggplot2)
+
+# Downloading and reading the data
+if (!file.exists("vehicles.csv.zip")) {
+    download.file("http://www.stat.uiowa.edu/~luke/data/vehicles.csv.zip", "vehicles.csv.zip")
+}
+newmpg <- read_csv("vehicles.csv.zip", guess_max = 100000, show_col_types = FALSE)
+```
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+# Assuming 'fuelType' is the variable for primary fuel type
+fuel_counts <- newmpg %>%
+  count(fuelType) %>%
+  arrange(desc(n))  # Sorting to have the most common fuel types at the top
+
+# Printing the table
+print(fuel_counts)
+```
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+ggplot(fuel_counts, aes(x = reorder(fuelType, -n), y = n)) +
+  geom_col(fill = "steelblue") +
+  theme_minimal() +
+  labs(x = "Fuel Type", y = "Number of Vehicles", title = "Number of Vehicles by Fuel Type") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))  # Rotate X labels for better readability
+```
+
+The bar chart shows the distribution of vehicles by fuel type, highlighting:
+
+1. Dominance of regular gasoline vehicles.
+2. Lesser but notable presence of premium gasoline vehicles.
+3. Minimal representation of alternative fuels like electricity and diesel.
+4. Very few hybrid and other non-traditional fuel vehicles.
+
+## 3. Fuel Type Over the Years
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+library(ggplot2)
+library(dplyr)
+
+# Assuming 'modelYear' and 'fuelType' are the correct variable names
+newmpg <- newmpg %>% 
+  filter(year >= 1984 & year <= 2023)  # Filter for complete model years
+
+# Creating a filled bar chart
+ggplot(newmpg, aes(x = as.factor(year), fill = fuelType)) +
+  geom_bar(position = "fill") +
+  scale_y_continuous(labels = scales::percent_format()) +
+  labs(x = "Model Year", y = "Percentage", fill = "Fuel Type",
+       title = "Distribution of Primary Fuel Type by Model Year") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))  # Improve readability of x labels
+```
+
+Interesting features:
+
+1. A decrease in regular gasoline dominance over time.
+2. Increasing diversity in fuel types, especially with recent growth in electric and hybrid vehicles.
+3. Decline in midgrade and premium fuel use.
+4. Rise in eco-friendly alternatives in later years.
+
+## 4. Highway Fuel Economy Over the Years
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+library(ggplot2)
+library(dplyr)
+
+# Filter data for the years 2000 through 2023
+filtered_data <- newmpg %>%
+  filter(year >= 2000 & year <= 2023)
+
+# Creating the strip plot with the corrected variable name
+ggplot(filtered_data, aes(x = as.factor(year), y = highway08)) +
+  geom_jitter(width = 0.2, size = 2, alpha = 0.5) +
+  labs(x = "Model Year", y = "Highway Fuel Economy (MPG)", title = "Highway Fuel Economy Over the Years") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+Interesting features:
+
+1. Increasing highway fuel economy from 2000 to 2023.
+2. Greater variability and higher MPG values in recent years.
+3. Introduction of highly efficient vehicles post-2010.
+4. More consistent fuel economy ranges before 2010.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
