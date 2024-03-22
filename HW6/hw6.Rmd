@@ -1,0 +1,130 @@
+---
+title: "hw6"
+author: "Jithendar Kasa"
+date: "2024-03-22"
+output: html_document
+---
+
+## 1. Self-Reported Heights
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+library(ggplot2)
+library(dslabs)
+
+data(heights, package = "dslabs")
+
+ggplot(heights, aes(x = height, color = sex, fill = sex)) +
+  geom_density(alpha = 0.5) +
+  labs(title = "Density Plot of Heights by Sex", x = "Height", y = "Density") +
+  theme_minimal()
+```
+
+In the density plot, it's easier to compare the distribution shapes, peaks (modes), and the spread of heights for males and females. You can visually assess where the majority of data points fall and how tightly they cluster around the mean.
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+ggplot(heights, aes(x = height, color = sex)) +
+  stat_ecdf(geom = "step") +
+  labs(title = "Empirical Cumulative Distribution of Heights by Sex", x = "Height", y = "ECDF") +
+  theme_minimal()
+```
+
+The empirical cumulative distribution function (eCDF) plot more clearly shows the proportion of observations falling below each height value. It allows for easy determination of medians and quantiles, and you can immediately see the percentile rank of a given height.
+
+## 2. Top Fleet Highway Gas Mileages
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+library(readr)
+library(dplyr)
+library(knitr)
+library(kableExtra)
+
+newmpg <- read_csv("vehicles.csv.zip", guess_max = 100000, show_col_types = FALSE)
+
+filtered_data <- newmpg %>%
+  filter(year == 2023)
+
+make_mileage <- filtered_data %>%
+  group_by(make) %>%
+  summarize(
+    avg_highway_mileage = mean(highway08, na.rm = TRUE),
+    avg_city_mileage = mean(city08, na.rm = TRUE)
+  ) %>%
+  ungroup()
+
+top_makes <- make_mileage %>%
+  arrange(desc(avg_highway_mileage)) %>%
+  slice_max(order_by = avg_highway_mileage, n = 5)
+
+top_makes_table <- kable(top_makes, format = "html", booktabs = TRUE) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive"))
+
+top_makes_table
+```
+
+## 3. Top Destinations
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+library(nycflights13)
+
+top_destinations <- flights %>%
+  filter(year == 2013) %>%
+  count(dest, sort = TRUE) %>%
+  slice_max(n = 4, order_by = n)
+
+flights_top_destinations <- flights %>%
+  filter(dest %in% top_destinations$dest)
+
+airport_proportions <- flights_top_destinations %>%
+  count(origin, dest) %>%
+  group_by(dest) %>%
+  mutate(proportion = n / sum(n)) %>%
+  ungroup()
+
+ggplot(airport_proportions, aes(x = origin, y = proportion, fill = origin)) +
+  geom_bar(stat = "identity") +
+  facet_wrap(~ dest) +
+  labs(x = "NYC Airport", y = "Proportion of Flights", fill = "Airport") +
+  theme_minimal() +
+  theme(legend.position = "bottom") +
+  scale_y_continuous(labels = scales::percent)
+```
+
+## 4. Summer-Only Destinations
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+summer_flights <- flights %>%
+  filter(month %in% c(6, 7, 8))
+
+non_summer_flights <- flights %>%
+  filter(!month %in% c(6, 7, 8))
+
+summer_only_destinations <- anti_join(summer_flights, non_summer_flights, by = "dest") %>%
+  distinct(dest)
+
+summer_only_airports <- semi_join(airports, summer_only_destinations, by = c("faa" = "dest"))
+
+destination_counts <- summer_flights %>%
+  filter(dest %in% summer_only_destinations$dest) %>%
+  count(dest)
+
+final_table <- left_join(summer_only_airports, destination_counts, by = c("faa" = "dest")) %>%
+  select(faa = faa, name = name, number_of_flights = n)
+
+kable(final_table, format = "html", caption = "Summer-Only Flight Destinations") %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive"))
+```
+
+## 5. High Altitude Destinations
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+flights_with_airports <- left_join(flights, airports, by = c("dest" = "faa"))
+
+high_altitude_destinations <- flights_with_airports %>%
+  filter(alt > 5000, year == 2013) %>%
+  group_by(dest, name, alt) %>%
+  summarize(flights = n(), .groups = 'drop')  %>%
+  arrange(desc(flights))
+  
+kable(high_altitude_destinations, format = "html", caption = "High Altitude Flight Destinations from NYC in 2013") %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive"))
+```
