@@ -19,7 +19,7 @@ ggplot(heights, aes(x = height, color = sex, fill = sex)) +
   theme_minimal()
 ```
 
-In the density plot, it's easier to compare the distribution shapes, peaks (modes), and the spread of heights for males and females. You can visually assess where the majority of data points fall and how tightly they cluster around the mean.
+In density plot, it's easier to compare the distribution shapes, peaks (modes), and the spread of heights for males and females. You can visually assess where the majority of data points fall and how tightly they cluster around the mean.
 
 ```{r, echo=FALSE, message=FALSE, warning=FALSE}
 ggplot(heights, aes(x = height, color = sex)) +
