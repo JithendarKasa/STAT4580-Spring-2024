@@ -38,6 +38,9 @@ library(dplyr)
 library(knitr)
 library(kableExtra)
 
+if (! file.exists("vehicles.csv.zip"))
+    download.file("http://www.stat.uiowa.edu/~luke/data/vehicles.csv.zip",
+                  "vehicles.csv.zip")
 newmpg <- read_csv("vehicles.csv.zip", guess_max = 100000, show_col_types = FALSE)
 
 filtered_data <- newmpg %>%
