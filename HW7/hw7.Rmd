@@ -1,0 +1,148 @@
+## 1. Election Results
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+if (!file.exists("election2020.csv")) {
+  download.file("http://www.stat.uiowa.edu/~luke/data/election2020.csv", "election2020.csv")
+}
+library(dplyr)
+library(ggplot2)
+election2020 <- read.csv("election2020.csv")
+state_abb <- data.frame(state = state.name, abb = state.abb)
+
+election <- left_join(election2020, state_abb, by = "state")
+
+nearby_states <- c("IA", "IL", "WI", "MN", "SD", "MO", "NE")
+election_nearby <- filter(election, abb %in% nearby_states) %>%
+  mutate(candidate = factor(candidate, c("Biden", "Other", "Trump")))
+
+p <- ggplot(election_nearby, aes(x = state, y = votes, fill = candidate)) +
+  scale_fill_manual(values = c(Trump = scales::muted("red"),
+                               Biden = scales::muted("blue"),
+                               Other = "grey")) +
+  labs(x = "") +
+  theme_minimal()
+
+p_bar <- p + geom_col(position = "stack")
+
+p_fill <- p + geom_bar(position = "fill", stat = "identity")
+
+plot(p_bar)
+```
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+p_fill <- p + geom_bar(position = "fill", stat = "identity")
+
+print(p_fill)
+```
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+library(ggmosaic)
+
+p_spine <- ggplot(election_nearby) +
+  geom_mosaic(aes(weight = votes, x = product(state), fill = candidate), na.rm = TRUE) +
+  scale_fill_manual(values = c(Trump = scales::muted("red"), Biden = scales::muted("blue"), Other = "grey")) +
+  labs(x = "") +
+  theme_minimal()
+
+plot(p_spine)
+```
+
+Among the three types of plots:
+
+-   The stacked bar chart effectively shows absolute vote counts but is less effective for comparing proportions.
+-   The normalized stacked bar chart is excellent for comparing proportions across states but doesn't convey the total number of votes.
+-   The spine plot provides a balance, showing both proportions and relative vote totals.
+
+For comparing proportions while still giving a sense of vote totals, the spine plot is often the best choice. However, for a straightforward comparison of just the proportions, the normalized stacked bar chart is clearer.
+
+## 2. Gapminder Tooltips
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+library(dplyr)
+library(ggplot2)
+library(gapminder)
+library(plotly)
+
+gap <- filter(gapminder, year %% 10 == 7 & year >= 1977)
+
+p <- ggplot(gap, aes(x = gdpPercap, y = lifeExp,
+                     color = continent,
+                     size = pop,
+                     text = country)) +
+    geom_point() +
+    scale_size_area(max_size = 8) +
+    scale_x_log10() +
+    guides(size = FALSE) +
+    theme_bw() +
+    facet_wrap(~year)
+
+p_plotly <- ggplotly(p, tooltip = "text") %>%
+  style(hoverlabel = list(bgcolor = "white"))
+
+p_plotly
+```
+## 3. Cancellations and Destination Location
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+library(ggplot2)
+library(dplyr)
+library(nycflights13)
+
+flights_q1 <- filter(flights, month <= 3)
+
+dest_stats <- flights_q1 %>%
+  group_by(dest) %>%
+  summarise(
+    num_flights = n(),
+    avg_arr_delay = mean(arr_delay, na.rm = TRUE),
+    prop_canceled = mean(is.na(dep_time) & is.na(arr_time))
+  ) %>%
+  ungroup() %>%
+  arrange(desc(num_flights))
+
+top_dests <- head(dest_stats, 50)
+top_dests
+```
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+ap_details <- filter(airports, faa %in% top_dests$dest)
+
+top_dests_map <- left_join(top_dests, ap_details, by = c("dest" = "faa"))
+
+ggplot(top_dests_map, aes(x = lon, y = lat)) + 
+  borders("state") +
+  geom_point(aes(size = prop_canceled), shape = 1) +  
+  scale_size_continuous(range = c(3, 10)) +  
+  coord_map() +
+  theme_void() +
+  labs(size = "Proportion Canceled")
+```
+
+The map indicates that cancellations are not uniformly distributed across destinations. Some destinations have a higher proportion of cancellations, as shown by the larger points, particularly in the Northeast and Midwest. This could suggest regional variability in factors affecting flight cancellations, such as weather or operational issues at specific airports.
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+ggplot(top_dests_map, aes(x = lon, y = lat)) + 
+  borders("state") +
+  geom_point(aes(color = avg_arr_delay > 20), size = 3) +  
+  scale_color_manual(values = c("blue", "red")) +  
+  coord_map() +
+  theme_void() +
+  labs(color = "Delay > 20 min")
+```
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+ggplot(top_dests_map, aes(x = lon, y = lat)) + 
+  borders("state") +
+  geom_point(aes(shape = avg_arr_delay > 20, size = prop_canceled)) +  
+  scale_shape_manual(values = c(16, 17)) +  
+  scale_size_continuous(range = c(3, 10)) +  
+  coord_map() +
+  theme_void() +
+  labs(size = "Proportion Canceled", shape = "Delay > 20 min")
+```
+
+In the first map, color differentiates destinations with average arrival delays of more than 20 minutes (red) from those with less (blue), making it quick to identify problematic areas. The downside is the binary nature of this encoding; it doesn't show how much longer the delay is beyond 20 minutes.
+
+The second map uses shape to denote the same delay information, with triangles representing delays over 20 minutes. While this might be better for colorblind readers, it's less immediately visually impactful than color differences and could be less intuitive for some users.
+
+Both maps use point size to represent the proportion of canceled flights, effectively showing where cancellations are more common. However, the shape encoding could potentially clutter the visual field when there's a lot of data, whereas color encoding offers a cleaner look but could be problematic for those with color vision deficiencies.
