@@ -1,3 +1,10 @@
+---
+title: "hw7"
+author: "Jithendar Kasa"
+output: html_document
+date: "2024-04-03"
+---
+
 ## 1. Election Results
 
 ```{r, echo=FALSE, message=FALSE, warning=FALSE}
@@ -55,6 +62,11 @@ Among the three types of plots:
 
 For comparing proportions while still giving a sense of vote totals, the spine plot is often the best choice. However, for a straightforward comparison of just the proportions, the normalized stacked bar chart is clearer.
 
+```{r}
+
+packageVersion("gapminder")
+```
+
 ## 2. Gapminder Tooltips
 
 ```{r, echo=FALSE, message=FALSE, warning=FALSE}
@@ -65,9 +77,9 @@ library(plotly)
 
 gap <- filter(gapminder, year %% 10 == 7 & year >= 1977)
 
-p <- ggplot(gap, aes(x = gdpPercap, y = lifeExp,
+p <- ggplot(gap, aes(x = gdp, y = life_expectancy,
                      color = continent,
-                     size = pop,
+                     size = population,
                      text = country)) +
     geom_point() +
     scale_size_area(max_size = 8) +
