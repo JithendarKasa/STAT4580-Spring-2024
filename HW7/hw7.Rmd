@@ -62,11 +62,6 @@ Among the three types of plots:
 
 For comparing proportions while still giving a sense of vote totals, the spine plot is often the best choice. However, for a straightforward comparison of just the proportions, the normalized stacked bar chart is clearer.
 
-```{r}
-
-packageVersion("gapminder")
-```
-
 ## 2. Gapminder Tooltips
 
 ```{r, echo=FALSE, message=FALSE, warning=FALSE}
