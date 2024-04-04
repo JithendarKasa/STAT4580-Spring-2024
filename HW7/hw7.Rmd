@@ -77,9 +77,10 @@ library(plotly)
 
 gap <- filter(gapminder, year %% 10 == 7 & year >= 1977)
 
-p <- ggplot(gap, aes(x = gdp, y = life_expectancy,
+## p <- ggplot(gap, aes(x = gdp, y = life_expectancy,  ## wrong var names!
+p <- ggplot(gap, aes(x = gdpPercap, y = lifeExp,
                      color = continent,
-                     size = population,
+                     size = pop,
                      text = country)) +
     geom_point() +
     scale_size_area(max_size = 8) +
