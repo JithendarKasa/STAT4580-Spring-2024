@@ -1,0 +1,198 @@
+---
+title: "hw8"
+author: "Jithendar Kasa"
+output: html_document
+date: "2024-04-12"
+---
+
+## 1. Abrasion Loss in Rubber Samples
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+if (!require("GGally")) install.packages("GGally", dependencies = TRUE)
+library(GGally)
+
+data <- read.csv("http://www.stat.uiowa.edu/~luke/data/abrasion.csv")
+
+ggpairs(data,
+        columns = c("hardness", "tensile.strength", "abrasion.loss"),
+        title = "Scatterplot Matrix for Rubber Abrasion Data",
+        upper = list(continuous = wrap("cor", size = 4)),  # Show correlations in upper panels
+        lower = list(continuous = wrap("smooth", method = "lm", se = TRUE, color = "blue")),  # Show linear fits in lower panels
+        diag = list(continuous = wrap("barDiag"))  # Histograms on the diagonal
+)
+```
+The scatterplot matrix reveals a strong negative correlation between hardness and abrasion loss, indicating that harder rubber tends to wear less. Tensile strength also negatively correlates with abrasion loss but less strongly than hardness, implying it’s a less potent predictor of abrasion resistance. Hardness and tensile strength themselves show a slight negative correlation, suggesting they contribute independently to the material properties. The distribution of abrasion loss is skewed, with most samples showing lower wear. Overall, hardness is a key factor in abrasion resistance.
+
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+if (!require("dplyr")) install.packages("dplyr", dependencies = TRUE)
+if (!require("lattice")) install.packages("lattice", dependencies = TRUE)
+library(dplyr)
+library(lattice)
+
+data <- read.csv("http://www.stat.uiowa.edu/~luke/data/abrasion.csv")
+
+data$hardness_levels <- cut_number(data$hardness, 4, labels = c("Low", "Medium-Low", "Medium-High", "High"))
+
+coplot(abrasion.loss ~ tensile.strength | hardness_levels, data = data,
+       panel = function(x, y, ...) {
+         panel.xyplot(x, y, ...)
+         panel.smooth(x, y, col = "red", lty = 1)  # Adds a loess smoothed line for trend
+       },
+       xlab = "Tensile Strength (kg/m²)",
+       ylab = "Abrasion Loss (g/hr)",
+       main = "Faceted Coplot of Abrasion Loss vs Tensile Strength Conditioned on Hardness")
+```
+The faceted coplot displays abrasion loss against tensile strength, conditioned on four levels of hardness. It suggests that for each hardness level, there is a trend where increasing tensile strength corresponds to a decrease in abrasion loss. This trend appears consistent across different hardness levels, although the slope of the trend lines varies. The trend is less steep at higher hardness levels, indicating that the effect of tensile strength on abrasion loss becomes less pronounced as hardness increases. The regression fits within each panel highlight these relationships, confirming that both hardness and tensile strength are important factors in predicting abrasion loss, with hardness being a strong conditioning factor.
+
+## 2. Arrival and Departure Delays
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+if (!require("dplyr")) install.packages("dplyr")
+if (!require("ggplot2")) install.packages("ggplot2")
+if (!require("nycflights13")) install.packages("nycflights13")
+
+library(dplyr)
+library(ggplot2)
+library(nycflights13)
+
+data(flights)
+
+sampled_flights <- flights %>% 
+  sample_frac(size = 0.1)
+
+ggplot(sampled_flights, aes(x = dep_delay, y = arr_delay)) +
+  geom_point(alpha = 0.3, size = 1, color = "blue") +
+  labs(title = "Scatterplot of Arrival Delay vs Departure Delay",
+       x = "Departure Delay (minutes)",
+       y = "Arrival Delay (minutes)") +
+  theme_minimal() +
+  geom_smooth(method = "lm", se = FALSE, color = "red")  # Adding a linear regression line
+```
+The scatterplot of arrival delay versus departure delay for a sample of NYC 2013 flights data illustrates a clear positive linear relationship. As departure delays increase, arrival delays also tend to increase proportionally. The dense cluster of points near the origin suggests that most flights have minor delays. However, there are flights with longer delays, and these outliers follow the same positive trend, as indicated by the linear regression line in red. This indicates that while most flights are on time or have short delays, delays are typically compounded as they progress through the system. The transparency (alpha) used in the plot allows for the visualization of the density of points, showing that the occurrence of extreme delays is much rarer than minor ones.
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+filtered_flights <- sampled_flights %>% 
+  filter(dep_delay <= 30)
+
+ggplot(filtered_flights, aes(x = dep_delay, y = arr_delay)) +
+  geom_jitter(alpha = 0.5, size = 1, color = "blue", width = 0.5, height = 0.5) +
+  labs(title = "Scatterplot of Arrival Delay vs Departure Delay for Delays ≤ 30 minutes",
+       x = "Departure Delay (minutes)",
+       y = "Arrival Delay (minutes)") +
+  theme_minimal() +
+  geom_smooth(method = "lm", se = FALSE, color = "red")  # Adding a linear regression line
+```
+The scatterplot focusing on flights with departure delays of 30 minutes or less shows that while there is a general trend of increasing arrival delays with longer departure delays, the relationship is more dispersed than in the broader dataset. Some flights with slight departure delays even manage to arrive early, as indicated by points below the zero line for arrival delay. The red trend line suggests that on average, as departure delays increase up to 30 minutes, arrival delays also tend to increase. However, the wide spread of points indicates considerable variability in arrival times, suggesting that other factors may also play a significant role in determining arrival delays within this range of departure delays. The density of points near the origin remains high, indicating that most flights depart and arrive around their scheduled times.
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+ggplot(filtered_flights, aes(x = dep_delay, fill = "Departure")) +
+  geom_density(alpha = 0.6) +
+  geom_density(aes(x = arr_delay, fill = "Arrival"), alpha = 0.6) +
+  labs(title = "Density Plot of Departure and Arrival Delays",
+       x = "Delay (minutes)",
+       y = "Density") +
+  scale_fill_manual(values = c("blue", "green")) +
+  theme_minimal()
+```
+
+The density plot illustrates the distribution of departure and arrival delays. Both distributions are centered around zero, indicating that flights commonly depart and arrive on time or close to scheduled times. The peak for departure delays is more pronounced and narrower, suggesting more consistency in departure times. In contrast, the arrival delay distribution is broader with a less sharp peak, indicating more variability in arrival times. Notably, there is a small but discernible amount of arrival delays that are negative, reflecting flights arriving ahead of schedule. This additional plot supports the conclusion that while some flights do experience delays, a significant proportion manage to adhere to their scheduled times or even arrive early.
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+if (!require("ggplot2")) install.packages("ggplot2")
+if (!require("ggExtra")) install.packages("ggExtra")
+
+library(ggplot2)
+library(ggExtra)
+
+p <- ggplot(filtered_flights, aes(x = dep_delay, y = arr_delay)) +
+  geom_point(alpha = 0.4, size = 1, color = "blue") +
+  labs(title = "Enhanced Scatterplot with Marginal Densities",
+       x = "Departure Delay (minutes)",
+       y = "Arrival Delay (minutes)") +
+  theme_minimal() +
+  geom_density_2d(bins = 10)  # 2D density contours
+
+enhanced_plot <- ggExtra::ggMarginal(p, type = "density", size = 5)
+
+print(enhanced_plot)
+```
+The enhanced scatterplot with marginal densities for flights with departure delays up to 30 minutes shows that the most common departure and arrival times are close to schedule, as evidenced by the high peak at zero in both marginal densities. The marginal density along the x-axis (departure delay) is more narrowly peaked, indicating that departures are mostly on time. The broader spread on the y-axis (arrival delay) suggests a wider range of arrival times, including early arrivals as shown by the left tail. The plot density in the center indicates that while most flights depart and arrive within a narrow time frame, there is considerable spread, particularly in arrival times. These marginal densities provide a clearer picture of the distribution of delays and are useful for identifying the most common delay durations.
+
+
+## 3. Wind Speed, Time of Day, and Departure Delays
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+library(dplyr)
+library(ggplot2)
+library(ggExtra)
+library(nycflights13)
+
+flights_with_weather <- flights %>%
+  inner_join(weather, by = c("year", "month", "day", "hour", "origin"))
+
+summer_flights <- flights_with_weather %>%
+  filter(month %in% c(6, 7, 8))
+
+cleaned_flights <- summer_flights %>%
+  drop_na(wind_speed, dep_delay) %>%
+  filter(wind_speed <= 30)
+
+delay_proportions <- cleaned_flights %>%
+  group_by(wind_speed) %>%
+  summarise(
+    prop_delay = mean(dep_delay > 0),
+    n = n(),
+    .groups = 'drop'  # This will drop the grouping structure
+  )
+```
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+ggplot(delay_proportions, aes(x = wind_speed, y = prop_delay)) +
+  geom_point() +
+  geom_smooth(aes(weight = n), method = 'loess')
+```
+
+The plot suggests a positive correlation between wind speed and the proportion of flight delays: as wind speed increases, so does the likelihood of a flight being delayed. The smooth line illustrates this trend, and the shaded area around it, likely representing a confidence interval, widens as wind speed increases, indicating more variability and possibly fewer observations at higher wind speeds. This visualization underscores the impact of wind speed on flight punctuality, with stronger winds generally leading to more frequent delays.
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+hourly_wind_speed_delays <- cleaned_flights %>%
+  group_by(hour, wind_speed) %>%
+  summarise(
+    prop_delay = mean(dep_delay > 0, na.rm = TRUE),
+    n = n(),
+    .groups = 'drop'  # Drop the grouping for subsequent plotting
+  )
+
+ggplot(hourly_wind_speed_delays, aes(x = hour, y = prop_delay)) +
+  geom_point() +  # Use points to represent each hour and wind_speed combination
+  geom_smooth(aes(weight = n), method = 'loess') +  # Add a LOESS smooth, weighted by n
+  facet_wrap(~cut_number(wind_speed, 6), scales = "free_x") +  # Create 6 wind_speed bins
+  labs(
+    title = "Proportion of Delayed Departures by Time of Day and Wind Speed",
+    x = "Hour of Day",
+    y = "Proportion Delayed",
+    fill = "Wind Speed Bin"
+  ) +
+  theme_minimal()
+```
+
+The coplot shows the proportion of delayed departures by time of day across six bins of wind speed. In general, the proportion of delays peaks in the late evening. For lower wind speeds (first three bins), the proportion of delays appears fairly consistent throughout the day, with a noticeable peak in the evening. However, in the highest wind speed bin (19.6-27.6), there is a marked increase in delays towards the evening, suggesting that higher wind speeds later in the day exacerbate delay issues. The variability of delays also seems to increase with wind speed, as indicated by the wider confidence intervals in the higher wind speed bins. This pattern highlights the complex interplay between time of day and wind speed on flight departures.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
