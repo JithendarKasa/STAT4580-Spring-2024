@@ -123,7 +123,7 @@ The enhanced scatterplot with marginal densities for flights with departure dela
 ## 3. Wind Speed, Time of Day, and Departure Delays
 
 ```{r, echo=FALSE, message=FALSE, warning=FALSE}
-library(tidyr) ## for drop_na
+library(tidyr)
 library(dplyr)
 library(ggplot2)
 library(ggExtra)
