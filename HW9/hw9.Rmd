@@ -1,0 +1,129 @@
+---
+title: "hw9"
+author: "Jithendar Kasa"
+output: html_document
+date: "2024-05-22"
+---
+
+## 1. Economic Data
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+
+data("economics")
+
+economics_long <- economics %>%
+  select(date, pce, pop, psavert, uempmed, unemploy) %>%
+  gather(key = "indicator", value = "value", -date) %>%
+  group_by(indicator) %>%
+  mutate(standardized_value = scale(value))
+
+ggplot(economics_long, aes(x = date, y = standardized_value, color = indicator)) +
+  geom_line() +
+  labs(title = "Standardized US Economic Indicators Over Time",
+       x = "Date", y = "Standardized Value") +
+  theme_minimal()
+```
+
+The plot reveals cyclical patterns in unemployment and savings rates, particularly highlighting peaks during economic downturns such as the early 1980s and the 2008-2009 financial crisis. Additionally, there's a consistent upward trend in population and personal consumption expenditures, indicating long-term growth in these areas despite short-term fluctuations.
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+ggplot(economics_long, aes(x = date, y = standardized_value)) +
+  geom_line() +
+  facet_wrap(~indicator, scales = "free_y") +
+  labs(title = "Standardized US Economic Indicators Over Time (Separate Panels)",
+       x = "Date", y = "Standardized Value") +
+  theme_minimal()
+```
+
+The separate panels highlight distinct behaviors: unemployment indicators (uempmed and unemploy) show sharp peaks during recessions, notably around 1982 and 2009, reflecting economic crises. In contrast, population (pop) exhibits a steady increase, and personal saving rate (psavert) shows significant volatility, particularly increasing during economic downturns as seen in the late 2000s.
+
+In the single plot, correlations and relative movements between different indicators are easier to observe, such as how unemployment rates and savings rates move inversely during economic downturns. In separate plots, the unique scale and detailed trends of each indicator are clearer, making it easier to see individual fluctuations and long-term behaviors without overlap.
+
+## 2. Unemployment Rates
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+library(dplyr)
+library(ggplot2)
+
+lausURL <- "http://www.stat.uiowa.edu/~luke/data/laus/laucntycur14-2023.txt"
+lausUS <- read.table(lausURL,
+                     col.names = c("LAUSAreaCode", "State", "County",
+                                   "Title", "Period",
+                                   "LaborForce", "Employed",
+                                   "Unemployed", "UnempRate"),
+                     quote = '"', sep = "|", skip = 6, strip.white = TRUE,
+                     na.strings = "-", fill = TRUE)
+
+footstart <- grep("------", lausUS$LAUSAreaCode)
+lausUS <- lausUS[1:(footstart - 1),]
+
+lausIowa <- lausUS %>% filter(State == "19")
+
+avgUnempRate <- lausIowa %>%
+  group_by(County) %>%
+  summarise(AvgUnempRate = mean(UnempRate, na.rm = TRUE))
+
+highestUnempCounty <- avgUnempRate[which.max(avgUnempRate$AvgUnempRate),]
+lowestUnempCounty <- avgUnempRate[which.min(avgUnempRate$AvgUnempRate),]
+```
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+print(paste("The county with the highest average unemployment rate over the period is", highestUnempCounty$County))
+```
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+print(paste("The county with the lowest average unemployment rate over the period is", lowestUnempCounty$County))
+```
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+plotData <- lausIowa %>%
+  filter(County %in% c(highestUnempCounty$County, lowestUnempCounty$County)) %>%
+  mutate(Period = as.Date(paste0("01-", Period), format="%d-%b-%y"),
+         County = as.factor(County)) # Convert County to factor
+
+ggplot(plotData, aes(x = Period, y = UnempRate, color = County)) +
+  geom_line() +
+  labs(title = "Monthly Unemployment Rates for Counties with Highest and Lowest Average Rates",
+       x = "Month", y = "Unemployment Rate") +
+  theme_minimal() +
+  scale_color_manual(values = c("red", "blue")) # Now works with County as a factor
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
