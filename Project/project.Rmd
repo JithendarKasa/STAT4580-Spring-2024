@@ -30,7 +30,7 @@ Starting with overview attributes like rank, name, age, and team, we will also b
 library(readxl)
 library(ggplot2)
 
-regular_data <- read_excel("C:/Users/kjith/OneDrive/Desktop/1-2/Data Visualization and Data Technologies/Regular.xlsx")
+regular_data <- read_excel("Regular.xlsx")
 
 regular_data$Age <- as.numeric(as.character(regular_data$Age))
 
@@ -45,7 +45,7 @@ From the histogram "Distribution of Player Ages," I can see that for the 2023-20
 ### 2. Points vs. Minutes Played by Position
 
 ```{r, echo=FALSE, message=FALSE, warning=FALSE}
-regular_data <- read_excel("C:/Users/kjith/OneDrive/Desktop/1-2/Data Visualization and Data Technologies/Regular.xlsx")
+regular_data <- read_excel("Regular.xlsx")
 
 regular_data$PTS <- as.numeric(as.character(regular_data$PTS))
 regular_data$MP <- as.numeric(as.character(regular_data$MP))
@@ -72,7 +72,7 @@ This plot not only adds more insight into player usage but also serves as a usef
 library(dplyr)
 library(ggplot2)
 
-regular_data <- read_excel("C:/Users/kjith/OneDrive/Desktop/1-2/Data Visualization and Data Technologies/Regular.xlsx")
+regular_data <- read_excel("Regular.xlsx")
 
 regular_data$PTS <- as.numeric(as.character(regular_data$PTS))
 
@@ -99,7 +99,7 @@ The chart becomes much easier to follow regarding team names and comparison of s
 ```{r, echo=FALSE, message=FALSE, warning=FALSE}
 library(corrplot)
 
-regular_data <- read_excel("C:/Users/kjith/OneDrive/Desktop/1-2/Data Visualization and Data Technologies/Regular.xlsx")
+regular_data <- read_excel("Regular.xlsx")
 
 vars_to_convert <- c("PTS", "TRB", "AST", "STL", "BLK", "TOV")
 regular_data[vars_to_convert] <- lapply(regular_data[vars_to_convert], function(x) as.numeric(as.character(x)))
@@ -121,25 +121,20 @@ Color gradients bring an opportunity to highlight stronger correlations, hence p
 ### 5. PCA - Biplot
 
 ```{r, echo=FALSE, message=FALSE, warning=FALSE}
-# Load necessary libraries
 library(FactoMineR)
 library(factoextra)
 library(RColorBrewer)
 library(readxl)
 
-# Read the Excel file
-regular_data <- read_excel("C:/Users/kjith/OneDrive/Desktop/1-2/Data Visualization and Data Technologies/Regular.xlsx")
+regular_data <- read_excel("Regular.xlsx")
 
-# Select and convert necessary columns to numeric
 stats_cols <- c("PTS", "AST", "TRB", "STL", "BLK", "TOV", "MP")
 regular_data[stats_cols] <- sapply(regular_data[stats_cols], function(x) as.numeric(as.character(x)))
 
-# Check for any remaining non-numeric columns that could cause errors
 if(any(sapply(regular_data[stats_cols], is.numeric) == FALSE)) {
   stop("Some columns are not properly converted to numeric.")
 }
 
-# Continue with your PCA
 stats_data_scaled <- scale(regular_data[stats_cols])
 positions <- regular_data$Pos
 
@@ -172,7 +167,7 @@ This is a powerful tool, as it makes intuitive relationships between the various
 ### 6. Points Per Game vs Age
 
 ```{r, echo=FALSE, message=FALSE, warning=FALSE}
-regular_data <- read_excel("C:/Users/kjith/OneDrive/Desktop/1-2/Data Visualization and Data Technologies/Regular.xlsx")
+regular_data <- read_excel("Regular.xlsx")
 
 regular_data$PTS <- as.numeric(regular_data$PTS)
 regular_data$Age <- as.numeric(regular_data$Age)
@@ -210,7 +205,7 @@ These density contours enrich this, allowing me to almost instantaneously spot t
 ### 7. Interactive Scatter Plot
 
 ```{r, echo=FALSE, message=FALSE, warning=FALSE}
-regular_data <- read_excel("C:/Users/kjith/OneDrive/Desktop/1-2/Data Visualization and Data Technologies/Regular.xlsx")
+regular_data <- read_excel("Regular.xlsx")
 
 regular_data <- na.omit(regular_data[, c("Player", "Pos", "PTS", "eFG%")])
 
@@ -236,7 +231,7 @@ This scatter plot conveys well that, although in general there is an association
 ### 8. Assists per Game vs Total Rebounds per Game
 
 ```{r, echo=FALSE, message=FALSE, warning=FALSE}
-regular_data <- read_excel("C:/Users/kjith/OneDrive/Desktop/1-2/Data Visualization and Data Technologies/Regular.xlsx")
+regular_data <- read_excel("Regular.xlsx")
 
 numeric_cols <- c("AST", "TRB", "FG", "FGA", "3P", "3PA", "2P", "2PA", "FT", "FTA", "ORB", "DRB", "STL", "BLK", "TOV", "PF", "PTS")
 regular_data[, numeric_cols] <- lapply(regular_data[, numeric_cols], as.numeric)
