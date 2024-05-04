@@ -1,0 +1,274 @@
+---
+title: "hw8"
+author: "Jithendar Kasa"
+output: html_document
+date: "2024-04-12"
+---
+
+## Introduction
+
+The statistics in professional basketball are as high as the level of athleticism in the game. The 2023-2024 NBA season is the one in which the potential for exploration lies huge, pertaining to player performance and team dynamics, all through the methods of advanced data analytics. In this report, the powerful functionality of R, a powerhouse tool for statistical analysis and data visualization, has been unleashed to interpret and present comprehensive player statistics in innovative and enlightening ways.
+
+Our project will endeavor to bring to life how raw data can be depicted in brightly colored, appealing, and strongly perceptive graphics that clearly show latent patterns, signal standout performances, or point to emerging trends. Leveraging the most advanced array of visualization techniques, we make visible additional layers of insight, ensuring a relevant and effective experience for a range of stakeholders, from team strategists to passionate sports enthusiasts.
+
+This project has been successful in achieving the purpose of portraying not only the potential to do analytics using R, but also the standard that sports data can be used to help enjoy the game better. We now take you through the strategic moves, player efficiencies, and turning points that make up this season's storyline in a handpicked collection of visual stories.
+
+## Data Exploration
+
+In our exploration of the 2023-2024 NBA player dataset, we begin by examining a comprehensive array of performance metrics and basic player information for over 500 active players. This dataset is rich with both traditional and advanced basketball statistics.
+
+The Regular data can be accessed for download from the following link:
+https://www.kaggle.com/datasets/vivovinco/2023-2024-nba-player-stats/data
+
+Starting with overview attributes like rank, name, age, and team, we will also be exploring in-depth performance statistics, those that may be used in the future to help determine games played, games started, and minutes played per game, combining for the basics of a player's involvement and resilience. Offensive productivity has been assessed for field goals made and attempted, in conjunction with the associated percentage for each, and continues into a breakdown of both 2-point and 3-point attempts, with an emphasis on establishing shooting preference and efficiency trends. The dataset further incorporates effective field goal percentage (eFG%), which is a field goal percentage that considers the value of a 3-point shot. Offensive, defensive, and total rebounds per game account for the player's ability to rebound in the game while crucial other statistics include assists, steals, blocks, turnovers, personal fouls, and points scored in the game. The richest data allows us to access key trends and outliers in player performance, evaluate the interaction of player age and team strategies on every statistic, and understand player contributions to their teams' dynamics offensively and defensively.
+
+## Visualizations
+
+### 1. Distribution of Player Ages
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+library(readxl)
+library(ggplot2)
+
+regular_data <- read_excel("C:/Users/kjith/OneDrive/Desktop/1-2/Data Visualization and Data Technologies/Regular.xlsx")
+
+regular_data$Age <- as.numeric(as.character(regular_data$Age))
+
+ggplot(regular_data, aes(x=Age)) +
+  geom_histogram(bins=15, fill="blue", color="black") +
+  labs(title="Distribution of Player Ages", x="Age", y="Count") +
+  theme_minimal()
+```
+
+From the histogram "Distribution of Player Ages," I can see that for the 2023-2024 season, the player ages are nicely distributed; there is a pattern in the distribution of NBA player ages. Thus, this kind of visualization tends to emphasize quite a considerable concentration of players around the age of 25, hence underpinning the youthful dominance of the league. Examining a bit more closely, the pattern emerges clearly, that the numbers start to thin out with the older age groups, meaning there is a generally accepted attrition rate by late thirties, which is pretty standard in professional circles for sports. Indeed, it is almost possible that this has to be seen as expected, bearing in mind the context of basketball as a physically strenuous sport where peak fitness among players usually rests with their younger members. It is very easy to understand these age-related trends with blue bars against a clean, minimalistic background, bringing out the youth-centric nature of the league and the rapid fall in player counts as age increases. The graph is very simple and yet rich, as it helps in capturing age dynamics within the NBA by offering a visual testament to age factors influencing league composition.
+
+### 2. Points vs. Minutes Played by Position
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+regular_data <- read_excel("C:/Users/kjith/OneDrive/Desktop/1-2/Data Visualization and Data Technologies/Regular.xlsx")
+
+regular_data$PTS <- as.numeric(as.character(regular_data$PTS))
+regular_data$MP <- as.numeric(as.character(regular_data$MP))
+
+ggplot(regular_data, aes(x=MP, y=PTS, color=Pos)) +  # Map minutes played to x-axis, points to y-axis, and color by position
+  geom_point(alpha=0.6) +                    # Use points with some transparency for better visualization
+  labs(title="Points vs. Minutes Played by Position",
+       x="Minutes Played",
+       y="Points",
+       color="Position") +                   # Adding labels
+  theme_minimal() +                          # Clean minimal theme
+  theme(legend.position="right")             # Position the legend on the right
+```
+
+In the scatter graph below, "Points vs. Minutes Played by Position," I plotted an interesting relationship between the minutes played by NBA players on the court and the points scored, separated by player position. The relationship between playing time and scoring ability for Centers, Power Forwards, and Point Guards is graphically shown by this scatter plot using colors to distinguish between positions.
+
+From this plot, I can tell that scoring generally tends to rise as the minutes increase, as it should. More interestingly, it gives me a sense of the clustering and variation among the different positions. For example, point guards and shooting guards, typically known to be the key ball handlers and scorers, score at a quicker pace than centers, whose roles may not be so offensively based. The data point transparency helps to identify the visualization of data density, thus marking common performance patterns between players of similar roles.
+
+This plot not only adds more insight into player usage but also serves as a useful tool in the analysis of strategic player deployment given player position and expected performance contribution. It clearly shows how scoring outputs change based on positional responsibilities within court time.
+
+### 3. Top Scores by Team
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+library(dplyr)
+library(ggplot2)
+
+regular_data <- read_excel("C:/Users/kjith/OneDrive/Desktop/1-2/Data Visualization and Data Technologies/Regular.xlsx")
+
+regular_data$PTS <- as.numeric(as.character(regular_data$PTS))
+
+top_scorers <- regular_data %>%
+  group_by(Tm) %>%
+  summarize(Max_PTS = max(PTS, na.rm = TRUE)) %>%
+  arrange(desc(Max_PTS))
+
+ggplot(top_scorers, aes(x=reorder(Tm, Max_PTS), y=Max_PTS, fill=Tm)) +
+  geom_bar(stat="identity") +
+  labs(title="Top Scorers by Team", x="Team", y="Points") +
+  theme_minimal() +
+  coord_flip()
+```
+
+My bar graph presents the "Top Scorers by Team" through indicating maximum scorers among the players of all NBA teams in the 2023-2024 season. The chart is colorful and descriptive, bringing out the points of each respective team according to ranking through the descending order of their scores.
+
+So this analysis leads to great insight about the scoring capabilities of different teams. For example, teams like Philadelphia (PHI), Dallas (DAL), and Miami (MIA) have generated scores rather high on the scale, reflecting some very impressive scoring performances from their stars. While this type of visual does not function to make comparisons easy, it shows which teams have most individual scoring performances and therefore it might suggest the offensive efficiency leaders.
+
+The chart becomes much easier to follow regarding team names and comparison of scores across the teams when the coordinate system is inverted. This form of chart is particularly useful to identify those teams that may be dependent on strong individual talents to score, rather than an equal scoring approach. The presentation of the basic graphical tool will call for further dissection of issues related to team strategies, star player performances, and their contributions to team success in the league.
+
+### 4. Statistical Correlations
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+library(corrplot)
+
+regular_data <- read_excel("C:/Users/kjith/OneDrive/Desktop/1-2/Data Visualization and Data Technologies/Regular.xlsx")
+
+vars_to_convert <- c("PTS", "TRB", "AST", "STL", "BLK", "TOV")
+regular_data[vars_to_convert] <- lapply(regular_data[vars_to_convert], function(x) as.numeric(as.character(x)))
+
+# sapply(data[vars_to_convert], function(x) sum(is.na(x)))
+
+corr_matrix <- cor(regular_data[vars_to_convert], use="complete.obs", method="pearson")
+
+par(mar=c(5,5,2,5))
+corrplot(corr_matrix, method="shade", tl.col="black", tl.srt=45, tl.cex=0.8, tl.pos="d")
+```
+
+In the matrix of correlations titled "Statistical Correlations," I have set down the analysis of the inter-relation of the following basketball statistics: points (PTS), total rebounds (TRB), assists (AST), steals (STL), blocks (BLK), and turnovers (TOV). The more intense the shade of blue in this matrix, the stronger are the interrelations and the higher are the magnitudes of association between the variables.
+
+Indeed, directly from such a visualization, the interrelatedness of the various dimensions of player performance can be captured. For instance, a matrix would show that there is a positive correlation between the number of points and the number of assists, something which is intuitive because a player scoring more often has more chances to set up scoring opportunities for other players. What is quite interesting is that the correlation of turnovers to points is likewise apparently there, though weaker, suggesting that at times, aggressive scoring somehow results in increased turnovers.
+
+Color gradients bring an opportunity to highlight stronger correlations, hence pointing out which pair of statistics is best connected to each other. This is an important visual for the coach, analyst, and fan—anyone who wants to understand how this or that facet of the game affects the other. I am going to enjoy the details of the player performances and their general dynamics within the basketball games.
+
+### 5. PCA - Biplot
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+# Load necessary libraries
+library(FactoMineR)
+library(factoextra)
+library(RColorBrewer)
+library(readxl)
+
+# Read the Excel file
+regular_data <- read_excel("C:/Users/kjith/OneDrive/Desktop/1-2/Data Visualization and Data Technologies/Regular.xlsx")
+
+# Select and convert necessary columns to numeric
+stats_cols <- c("PTS", "AST", "TRB", "STL", "BLK", "TOV", "MP")
+regular_data[stats_cols] <- sapply(regular_data[stats_cols], function(x) as.numeric(as.character(x)))
+
+# Check for any remaining non-numeric columns that could cause errors
+if(any(sapply(regular_data[stats_cols], is.numeric) == FALSE)) {
+  stop("Some columns are not properly converted to numeric.")
+}
+
+# Continue with your PCA
+stats_data_scaled <- scale(regular_data[stats_cols])
+positions <- regular_data$Pos
+
+pca_results <- PCA(stats_data_scaled, graph = FALSE)
+colors <- colorRampPalette(brewer.pal(min(12, length(unique(positions))), "Set3"))(length(unique(positions)))
+
+shape_codes <- c(0:20, 21, 22, 23, 24, 25)
+shapes <- rep(shape_codes, length.out = length(unique(positions)))
+names(shapes) <- sort(unique(positions))
+
+fviz_pca_biplot(pca_results,
+                geom.ind = "point", 
+                geom.var = c("arrow", "text"), 
+                col.ind = positions, 
+                palette = colors, 
+                addEllipses = FALSE, 
+                shape.ind = as.numeric(as.factor(positions)), 
+                shape.pal = shapes[positions], 
+                legend.title = "Position")
+```
+
+The PCA biplot does principal component analysis of statistics for NBA players in terms of: points (PTS), assists (AST), total rebounds (TRB), steals (STL), blocks (BLK), turnovers (TOV), and minutes played (MP). This plot strongly helps in understanding the variance and interrelation of these indicators concerning player positions, which are colorfully and uniquely encoded with a varied color and shape.
+
+As shown in the biplot, Dim1 is the first principal component, explaining 68.8% of the variance and heavily loaded with points, assists, and turnovers. This means dimensions of player performance would be either offensive actions, such as scoring and assisting, or turnovers as a potential downside for aggressive offensive play. The second principal component is Dim2, and it is mainly characterized by blocks and rebounds as a unique factor of player contributions in the area of defensive metrics.
+
+Each player's position is clearly demarcated: point guards (PG), shooting guards (SG), and centers (C). This will easily allow me to observe how players of differing roles cluster on the plot. For example, centers should be key in obtaining rebounds and blocks. In that way, they group towards the metrics of TRB and BLK, explaining the fact that they are central, if not key, defenders and rebounders. On the other hand, point guards cluster about assists and points, which emphasizes their orchestrating role in an offense.
+
+This is a powerful tool, as it makes intuitive relationships between the various playing statistics possible and, more importantly, shows how these relationships manifest differently across player positions in the NBA. It is therefore a very useful method in the analysis of player efficiency, team composition strategy, and individual key player competence.
+
+### 6. Points Per Game vs Age
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+regular_data <- read_excel("C:/Users/kjith/OneDrive/Desktop/1-2/Data Visualization and Data Technologies/Regular.xlsx")
+
+regular_data$PTS <- as.numeric(regular_data$PTS)
+regular_data$Age <- as.numeric(regular_data$Age)
+regular_data$`eFG%` <- as.numeric(sub("%", "", regular_data$`eFG%`)) / 100  # Convert percentage to decimal
+
+regular_data <- na.omit(regular_data)
+
+plot <- ggplot(regular_data, aes(x = Age, y = PTS)) +
+  geom_point(aes(color = `eFG%`), alpha = 0.5) +
+  geom_density_2d_filled(aes(fill = ..level..), alpha = 0.5) +
+  scale_color_gradient(low = "blue", high = "red") +
+  labs(title = "Points Per Game vs Age",
+       x = "Age",
+       y = "Points Per Game",
+       color = "eFG%",
+       fill = "Density") +
+  theme_minimal() +
+  theme(legend.position = "right")
+
+lebron <- regular_data[regular_data$Player == "LeBron James",]
+if (nrow(lebron) == 1) {
+  plot <- plot +
+    geom_point(data = lebron, aes(x = Age, y = PTS), color = "red", size = 4)
+}
+
+print(plot)
+```
+
+Here in the "Points per Game vs. Age" scatter plot, I am trying to show how different the age of an NBA player affects their scoring performances, overlaid with effective field goal percentage (%eFG) by color gradient and density levels. This graph displays how points per game vary with age and clearly trends with efficiency at different ages.
+
+The points in the scatter plot clearly exhibit a high cluster of younger players, mainly in the early and mid-20s; this implies a mix of increasing talents that are starting to get into action. High scoring concentrates surprisingly at young ages and then it decreases as the player's age progresses, with a few exceptional older players who continue to score high. This can be seen from the higher-age outliers.
+
+These density contours enrich this, allowing me to almost instantaneously spot the places where the data points are dense. Moreover, the color gradient, which is the eFG%, adds another layer of reading to the fact that scoring efficiency does not drop with age, necessarily. This is important for a nuanced understanding of player performance over their careers, where issues of player longevity and potential career trajectory in the NBA are evaluated.
+
+### 7. Interactive Scatter Plot
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+regular_data <- read_excel("C:/Users/kjith/OneDrive/Desktop/1-2/Data Visualization and Data Technologies/Regular.xlsx")
+
+regular_data <- na.omit(regular_data[, c("Player", "Pos", "PTS", "eFG%")])
+
+library(plotly)
+
+p <- plot_ly(data = regular_data, x = ~`eFG%`, y = ~PTS, type = 'scatter', mode = 'markers',
+             text = ~paste("Player:", Player, "<br>Position:", Pos),
+             marker = list(size = 10, color = ~PTS, colorscale = 'Viridis', showscale = TRUE)) %>%
+      layout(title = "Points Per Game vs Effective Field Goal Percentage",
+             xaxis = list(title = "Effective Field Goal Percentage (eFG%)"),
+             yaxis = list(title = "Points Per Game"),
+             hovermode = 'closest')
+
+p
+```
+
+In my interactive scatter plot titled "Points Per Game vs Effective Field Goal Percentage," I created a detailed visualization to explore the relationship between scoring efficiency and points per game for NBA players. It gives emphasis to points per game by the intensity of the color—an effect from the least scores in dark purple to the greatest scores in bright green—which makes it easy to spot high scorers in the plot.
+
+Now, using Plotly to create an interactive plot, you can hover over any of the points in the graph to get the details regarding the player's name and position. This again adds another dimension to the graph, which allows the user to interact with it and infer more on the specifics of a player, like eFG% and scoring for Giannis Antetokounmpo.
+
+This scatter plot conveys well that, although in general there is an association with higher points per game and better shooting efficiency, there are, of course, exceptions. For instance, players such as Giannis have high points per game in spite of eFG%, such that they may heavily score even on lesser efficient shooting nights. This data visualization is a forceful approach to assist basketball enthusiasts and analysts in making informed comments about the efficiency and scoring capabilities of players.
+
+### 8. Assists per Game vs Total Rebounds per Game
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+regular_data <- read_excel("C:/Users/kjith/OneDrive/Desktop/1-2/Data Visualization and Data Technologies/Regular.xlsx")
+
+numeric_cols <- c("AST", "TRB", "FG", "FGA", "3P", "3PA", "2P", "2PA", "FT", "FTA", "ORB", "DRB", "STL", "BLK", "TOV", "PF", "PTS")
+regular_data[, numeric_cols] <- lapply(regular_data[, numeric_cols], as.numeric)
+
+regular_data <- na.omit(regular_data[, c("AST", "TRB")])
+
+library(ggplot2)
+p <- ggplot(regular_data, aes(x = AST, y = TRB)) +
+    geom_point(alpha = 0.4) + 
+    geom_density_2d(aes(color = ..level..), size = 0.75) +
+    scale_color_viridis_c() +  
+    labs(title = "Assists per Game vs Total Rebounds per Game",
+         x = "Assists per Game",
+         y = "Total Rebounds per Game") +
+    theme_minimal()  
+
+print(p)
+```
+
+Overlaying a density contour on a plot allows a comparison between "Assists per Game vs Total Rebounds per Game" to be made. This will allow one to better understand the level to which two important basketball statistics relate and find out how common or different their patterns are within NBA players.
+
+The color gradient of the plot informs on the level of density direction where the dark purple regions indicate the least density and yellow ones indicate the highest density. This properly outlines the popular statistical combinations that the players exhibit. For example, the high-density peak region at about 1-2 assist and 3-5 rebounds per game, shows that most players will always perform within these zones of the games on an average basis.
+
+Semi-transparent points allow one to see through the density contour and give the full picture of how player performances are spread. It's quite effective in pinpointing who exactly sticks out compared to everybody else in the spread—whether it is for rebounds, assists, or both. This allows for further depth in the analysis of individual player roles, with specialties in passing or rebounding, but it also emphasizes the versatility of contemporary basketball players, who are required to be multifaceted within several statistical categories.
+
+## Conclusion
+
+In conclusion, based on many analyses of data from NBA players over the course of the 2023-2024 season, major insights have been developed into player performances and team dynamics using different advanced visualization techniques. From the distribution in ages to scoring efficiencies, the effect of position on game statistics and identification of major performance trends, the described visualizations give a multi-faceted view of the league's landscape.
+
+The histograms and scatter plots clearly pointed out how the involvement in games and performance are determined by the age of players; productivity peaks in the younger generation of athletes, primarily in the mid-twenties. Meanwhile, the biplots via PCA and correlation matrices drew in-depth interpretation of the association between various performance indicators and highlighted how roles and responsibilities differ across various player positions.
+
+Interactive plots helped us to even further enhance our analysis, since it was possible to dynamically investigate data points—such as the relationship between scoring efficiency and points per game, or dynamics in the number of assists and rebounds. Such instruments provided deeper and fuller comprehension of player statistics to a wider audience, from the common spectator to the professional level.
+
+Overall, the project is a demonstration of how powerful data visualization can be in the conversion of raw data to informed insights by conveying complicated statistical relationships and trends that would empower stakeholders to make the right decisions, set strategic approaches, and deepen their engagement with the dynamic world of NBA basketball.
+
